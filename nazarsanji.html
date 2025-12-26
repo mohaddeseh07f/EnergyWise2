@@ -30,7 +30,7 @@
             position: relative;
             overflow-x: hidden;
         }
-        /* ذرات انرژی درخشان و جذاب‌تر */
+        /* ذرات انرژی درخشان */
         .particles {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -58,7 +58,6 @@
             text-shadow: 0 6px 20px rgba(0,0,0,0.6);
             margin-bottom: 20px;
             z-index: 1;
-            letter-spacing: 1px;
         }
         .subtitle {
             color: var(--light);
@@ -120,7 +119,6 @@
             height: 200px;
             resize: vertical;
         }
-        /* امتیازدهی جذاب‌تر */
         .rating-group {
             margin: 40px 0;
             text-align: center;
@@ -270,15 +268,12 @@
     </style>
 </head>
 <body>
-
 <!-- ذرات انرژی درخشان -->
 <div class="particles" id="particles"></div>
-
 <!-- دکمه بازگشت -->
 <a href="index.html" class="home-btn">
     <i class="fas fa-home"></i> بازگشت به خانه
 </a>
-
 <h1>نظرسنجی کاربران EnergyWise</h1>
 <p class="subtitle">نظر شما برای ما بسیار ارزشمند است! لطفاً دیدگاه خود را با ما در میان بگذارید 🌱</p>
 
@@ -356,11 +351,10 @@ stars.forEach(star => {
     });
 });
 
-// بارگذاری نظرات (داده‌های قبلی پاک شده)
+// بارگذاری نظرات از localStorage
 function loadComments() {
     const commentsList = document.getElementById('commentsList');
     commentsList.innerHTML = '';
-
     const comments = JSON.parse(localStorage.getItem('energywise_survey_comments')) || [];
 
     if (comments.length === 0) {
@@ -368,10 +362,11 @@ function loadComments() {
         return;
     }
 
+    // نمایش جدیدترین نظر در بالا
     comments.reverse().forEach((item) => {
         const commentDiv = document.createElement('div');
         commentDiv.classList.add('comment');
-        
+
         let ratingStars = '';
         for (let i = 1; i <= 5; i++) {
             ratingStars += i <= item.rating ? '<span style="color:var(--accent);">★</span>' : '<span style="color:rgba(255,255,255,0.3);">★</span>';
@@ -379,29 +374,27 @@ function loadComments() {
 
         commentDiv.innerHTML = `
             <div class="comment-header">
-                <div class="comment-name">${item.fullname}</div>
+                <div>
+                    <div class="comment-name">${item.fullname}</div>
+                    ${item.email ? `<div class="comment-email">${item.email}</div>` : ''}
+                </div>
                 <div class="comment-rating">${ratingStars}</div>
             </div>
-            ${item.email ? `<div class="comment-email">${item.email}</div>` : ''}
             <div class="comment-text">${item.comment.replace(/\n/g, '<br>')}</div>
         `;
-        
+
         commentsList.appendChild(commentDiv);
     });
 }
 
-// ارسال نظر
+// ارسال نظر و ذخیره در localStorage
 function submitComment() {
-    const fullnameInput = document.getElementById('fullname');
-    const emailInput = document.getElementById('email');
-    const commentInput = document.getElementById('comment');
-
-    const fullname = fullnameInput.value.trim();
-    const email = emailInput.value.trim();
-    const comment = commentInput.value.trim();
+    const fullname = document.getElementById('fullname').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const comment = document.getElementById('comment').value.trim();
 
     if (fullname === '' || comment === '' || selectedRating === 0) {
-        alert('لطفاً نام و نام خانوادگی، نظر و امتیاز خود را وارد کنید!');
+        alert('لطفاً نام، نظر و امتیاز خود را وارد کنید!');
         return;
     }
 
@@ -409,29 +402,28 @@ function submitComment() {
         fullname: fullname,
         email: email || null,
         comment: comment,
-        rating: selectedRating
+        rating: selectedRating,
+        date: new Date().toLocaleDateString('fa-IR')
     };
 
-    const comments = JSON.parse(localStorage.getItem('energywise_survey_comments')) || [];
+    let comments = JSON.parse(localStorage.getItem('energywise_survey_comments')) || [];
     comments.push(newComment);
     localStorage.setItem('energywise_survey_comments', JSON.stringify(comments));
 
     // پاک کردن فرم
-    fullnameInput.value = '';
-    emailInput.value = '';
-    commentInput.value = '';
+    document.getElementById('fullname').value = '';
+    document.getElementById('email').value = '';
+    document.getElementById('comment').value = '';
     selectedRating = 0;
     stars.forEach(s => s.classList.remove('filled'));
     ratingText.textContent = "انتخاب کنید";
 
-    alert('نظر و امتیاز شما با موفقیت ثبت شد! بسیار سپاسگزاریم 🌱✨');
-
+    alert('نظر شما با موفقیت ثبت شد! ممنون از شما 🌱✨');
     loadComments();
 }
 
-// بارگذاری اولیه
+// بارگذاری نظرات هنگام ورود به صفحه
 loadComments();
 </script>
-
 </body>
 </html>
